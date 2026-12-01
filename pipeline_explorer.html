@@ -154,10 +154,44 @@ aside.codecol { grid-area: code; min-width: 0; display: grid; gap: 10px; positio
 .kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
 .help { font-size: 12px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* ---- robot demo: header button + video viewer ---- */
+.demo-btn { display: inline-flex; align-items: center; gap: 10px; padding: 4px 14px 4px 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); cursor: pointer; text-align: left; transition: border-color .15s, box-shadow .15s; }
+.demo-btn:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.demo-btn .thumb { position: relative; width: 52px; height: 30px; border-radius: 999px; overflow: hidden; flex: none; background: #000; }
+.demo-btn .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .85; }
+.demo-btn .thumb svg { position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.demo-btn .lbl { display: grid; line-height: 1.15; }
+.demo-btn .lbl b { font-family: var(--f-display); font-size: 13px; font-weight: 600; }
+.demo-btn .lbl small { font-size: 11px; color: var(--muted); }
+.demo-btn .live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #e5484d; margin-right: 5px; vertical-align: 1px; }
+dialog.demo { border: 0; padding: 0; background: transparent; color: #e4e9e6; width: min(1120px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); overflow: visible; }
+dialog.demo::backdrop { background: rgba(4, 7, 6, .82); backdrop-filter: blur(6px); }
+dialog.demo[open] .demo-card { animation: demoIn .22s ease-out; }
+@keyframes demoIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { dialog.demo[open] .demo-card { animation: none; } }
+.demo-card { background: #111514; border: 1px solid #2a3330; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.55); display: grid; }
+.demo-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 18px 12px; }
+.demo-kicker { margin: 0 0 3px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #f2c200; }
+.demo-head h2 { margin: 0; font-family: var(--f-display); font-size: 21px; font-weight: 700; letter-spacing: -.01em; color: #fff; }
+.demo-x { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid #2a3330; background: #181e1c; color: #e4e9e6; cursor: pointer; display: grid; place-items: center; }
+.demo-x:hover { border-color: #f2c200; }
+.demo-x svg { width: 16px; height: 16px; }
+.demo-frame { background: #000; }
+.demo-frame video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100dvh - 210px); object-fit: contain; background: #000; }
+.demo-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; padding: 12px 18px 16px; }
+.demo-foot p { margin: 0; font-size: 13.5px; color: #93a19c; max-width: 70ch; }
+.demo-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.demo-tags span { font-size: 11px; color: #c9d2ce; border: 1px solid #2a3330; background: #181e1c; padding: 3px 9px; border-radius: 999px; }
+@media (max-width: 640px) { .demo-head h2 { font-size: 18px; } .demo-head, .demo-foot { padding-inline: 14px; } }
 </style>
 
 <header class="top">
   <h1>Cable Pickup Explorer</h1>
+  <button class="demo-btn" id="demoBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="demoDlg">
+    <span class="thumb"><img src="media/robot_demo_poster.jpg" alt="" width="52" height="30"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" fill="#fff"/></svg></span>
+    <span class="lbl"><b>Robot in action</b><small><span class="live"></span>Lab demo · 2:27</small></span>
+  </button>
   <div class="src">
     <label for="traceSel" class="help">Photo</label>
     <select id="traceSel" class="ctl"></select>
@@ -166,6 +200,30 @@ aside.codecol { grid-area: code; min-width: 0; display: grid; gap: 10px; positio
   </div>
   <div class="checks" id="checks"></div>
 </header>
+
+<dialog class="demo" id="demoDlg" aria-labelledby="demoTitle">
+  <div class="demo-card">
+    <div class="demo-head">
+      <div>
+        <p class="demo-kicker">Real-world execution</p>
+        <h2 id="demoTitle">The robot in action</h2>
+      </div>
+      <button class="demo-x" id="demoClose" type="button" aria-label="Close video and return to the explorer">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="demo-frame">
+      <video id="demoVid" controls playsinline preload="none" poster="media/robot_demo_poster.jpg">
+        <source src="media/robot_demo.mp4" type="video/mp4">
+        Your browser cannot play this video. <a href="media/robot_demo.mp4">Download it</a> instead.
+      </video>
+    </div>
+    <div class="demo-foot">
+      <p>Lab demonstration on the real robot: the arm picks wire harnesses from the tray and places them on the work table.</p>
+      <div class="demo-tags"><span>Real robot</span><span>Wire harness picking</span><span>2:27</span></div>
+    </div>
+  </div>
+</dialog>
 
 <div class="layout">
   <nav class="rail" id="rail" aria-label="Pipeline functions in call order"></nav>
@@ -1256,6 +1314,7 @@ $("#fileIn").addEventListener("change", (e) => {
   e.target.value = "";
 });
 document.addEventListener("keydown", (e) => {
+  if (document.getElementById("demoDlg")?.open) return;
   if (e.target.closest && e.target.closest("input, select, textarea")) return;
   if (e.key === "ArrowRight") { setPlaying(false); go(state.i + 1); e.preventDefault(); }
   else if (e.key === "ArrowLeft") { setPlaying(false); go(state.i - 1); e.preventDefault(); }
@@ -1303,5 +1362,22 @@ function fillTraceSel() {
   fillTraceSel();
   await selectTrace(0);
   requestAnimationFrame(tick);
+})();
+
+// ---- robot demo viewer ----
+(() => {
+  const dlg = document.getElementById("demoDlg"), vid = document.getElementById("demoVid"), btn = document.getElementById("demoBtn");
+  if (!dlg || !vid || !btn) return;
+  const open = () => {
+    if (typeof setPlaying === "function") setPlaying(false);
+    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+    btn.setAttribute("aria-expanded", "true");
+    const p = vid.play(); if (p && p.catch) p.catch(() => {});
+  };
+  const close = () => { if (dlg.open) dlg.close(); };
+  btn.addEventListener("click", () => (dlg.open ? close() : open()));
+  document.getElementById("demoClose").addEventListener("click", close);
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+  dlg.addEventListener("close", () => { vid.pause(); btn.setAttribute("aria-expanded", "false"); btn.focus(); });
 })();
 </script>
