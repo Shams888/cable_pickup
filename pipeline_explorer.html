@@ -155,16 +155,50 @@ aside.codecol { grid-area: code; min-width: 0; display: grid; gap: 10px; positio
 .help { font-size: 12px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 
-/* ---- robot demo: header button + video viewer ---- */
-.demo-btn { display: inline-flex; align-items: center; gap: 10px; padding: 4px 14px 4px 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); cursor: pointer; text-align: left; transition: border-color .15s, box-shadow .15s; }
-.demo-btn:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.demo-btn .thumb { position: relative; width: 52px; height: 30px; border-radius: 999px; overflow: hidden; flex: none; background: #000; }
-.demo-btn .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .85; }
-.demo-btn .thumb svg { position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
-.demo-btn .lbl { display: grid; line-height: 1.15; }
-.demo-btn .lbl b { font-family: var(--f-display); font-size: 13px; font-weight: 600; }
-.demo-btn .lbl small { font-size: 11px; color: var(--muted); }
-.demo-btn .live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #e5484d; margin-right: 5px; vertical-align: 1px; }
+/* ---- robot demo: header button, corner player, large viewer ---- */
+.demo-btn { display: inline-flex; align-items: center; gap: 12px; padding: 5px 18px 5px 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); cursor: pointer; text-align: left; transition: border-color .15s, box-shadow .15s; }
+.demo-btn:hover, .demo-btn[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.demo-btn .thumb { position: relative; width: 84px; height: 48px; border-radius: 999px; overflow: hidden; flex: none; background: #000; }
+.demo-btn .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .8; }
+.demo-btn .thumb svg { position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); }
+.demo-btn .lbl { display: grid; gap: 2px; line-height: 1.15; }
+.demo-btn .lbl b { font-family: var(--f-display); font-size: 16px; font-weight: 700; }
+.demo-btn .lbl small { font-size: 12px; color: var(--muted); }
+.live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e5484d; margin-right: 6px; vertical-align: 1px; box-shadow: 0 0 0 0 rgba(229,72,77,.6); animation: livePulse 1.8s infinite; }
+@keyframes livePulse { 70% { box-shadow: 0 0 0 6px rgba(229,72,77,0); } 100% { box-shadow: 0 0 0 0 rgba(229,72,77,0); } }
+
+/* panel toggles */
+.viewtog { display: inline-flex; align-items: center; gap: 6px; }
+.viewtog .tg { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px; color: var(--muted); }
+.viewtog .tg svg { width: 15px; height: 15px; }
+.viewtog .tg[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); background: var(--accent-soft); }
+.viewtog .tg:hover { border-color: var(--muted); }
+body.no-rail nav.rail, body.no-code aside.codecol { display: none !important; }
+body.no-rail .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 430px); grid-template-areas: "stage code"; }
+body.no-code .layout { grid-template-columns: 220px minmax(0, 1fr); grid-template-areas: "nav stage"; }
+@media (max-width: 1260px) { body.no-rail .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "code"; } }
+@media (max-width: 820px) { body.no-code .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "nav"; } }
+body.no-rail.no-code .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage"; }
+body.no-rail section.stagecol, body.no-code section.stagecol { width: 100%; max-width: max(560px, calc((100dvh - 300px) * 16 / 9)); justify-self: center; }
+body.no-code:not(.no-rail) section.stagecol { justify-self: start; }
+
+/* corner player */
+.pip { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 50; width: clamp(260px, 26vw, 420px); border-radius: 12px; overflow: hidden; background: #000; border: 1px solid #2a3330; box-shadow: 0 18px 50px rgba(0,0,0,.45); animation: pipIn .25s ease-out; }
+.pip[hidden] { display: none; }
+@keyframes pipIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.pip video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; cursor: zoom-in; background: #000; }
+.pip-bar { position: absolute; inset: 0 0 auto 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 22px 12px; background: linear-gradient(rgba(0,0,0,.72), rgba(0,0,0,0)); pointer-events: none; }
+.pip-tag { font-family: var(--f-display); font-size: 12.5px; font-weight: 600; color: #fff; letter-spacing: .01em; white-space: nowrap; }
+.pip-btns { display: flex; gap: 4px; pointer-events: auto; }
+.pip-btns button { width: 30px; height: 30px; border-radius: 8px; border: 0; background: rgba(17, 21, 20, .72); color: #fff; cursor: pointer; display: grid; place-items: center; }
+.pip-btns button:hover { background: rgba(242, 194, 0, .9); color: #111; }
+.pip-btns svg { width: 16px; height: 16px; }
+.pip-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.18); }
+.pip-prog i { display: block; height: 100%; width: 0; background: #f2c200; }
+@media (prefers-reduced-motion: reduce) { .pip, .live { animation: none; } }
+@media (max-width: 640px) { .pip { width: min(300px, calc(100vw - 32px)); } }
+
+/* large viewer */
 dialog.demo { border: 0; padding: 0; background: transparent; color: #e4e9e6; width: min(1120px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); overflow: visible; }
 dialog.demo::backdrop { background: rgba(4, 7, 6, .82); backdrop-filter: blur(6px); }
 dialog.demo[open] .demo-card { animation: demoIn .22s ease-out; }
@@ -188,15 +222,19 @@ dialog.demo[open] .demo-card { animation: demoIn .22s ease-out; }
 
 <header class="top">
   <h1>Cable Pickup Explorer</h1>
-  <button class="demo-btn" id="demoBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="demoDlg">
-    <span class="thumb"><img src="media/robot_demo_poster.jpg" alt="" width="52" height="30"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" fill="#fff"/></svg></span>
-    <span class="lbl"><b>Robot in action</b><small><span class="live"></span>Lab demo · 2:27</small></span>
+  <button class="demo-btn" id="demoBtn" type="button" aria-pressed="true" aria-controls="pip" title="Show or hide the robot video (V)">
+    <span class="thumb"><img src="media/robot_demo_poster.jpg" alt="" width="84" height="48"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" fill="#fff"/></svg></span>
+    <span class="lbl"><b>Robot in action</b><small><span class="live"></span>Real lab demo · 2:27</small></span>
   </button>
   <div class="src">
     <label for="traceSel" class="help">Photo</label>
     <select id="traceSel" class="ctl"></select>
     <button id="loadBtn" class="ctl" type="button">Load trace…</button>
     <input id="fileIn" type="file" accept=".json,application/json" hidden>
+    <div class="viewtog" role="group" aria-label="Panels">
+      <button class="tg" id="tgRail" type="button" aria-pressed="true" title="Show or hide the function list (F)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 2.5v11" stroke="currentColor" stroke-width="1.3"/></svg>Functions</button>
+      <button class="tg" id="tgCode" type="button" aria-pressed="true" title="Show or hide the code and variables (C)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Code &amp; variables</button>
+    </div>
   </div>
   <div class="checks" id="checks"></div>
 </header>
@@ -224,6 +262,22 @@ dialog.demo[open] .demo-card { animation: demoIn .22s ease-out; }
     </div>
   </div>
 </dialog>
+
+<aside class="pip" id="pip" aria-label="Robot demo video" hidden>
+  <video id="pipVid" muted loop playsinline preload="none" poster="media/robot_demo_poster.jpg" title="Click to open the large viewer">
+    <source src="media/robot_demo.mp4" type="video/mp4">
+  </video>
+  <div class="pip-bar">
+    <span class="pip-tag"><span class="live"></span>Robot in action</span>
+    <div class="pip-btns">
+      <button id="pipSound" type="button" aria-pressed="false" aria-label="Turn sound on" title="Sound"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path id="pipSoundX" d="M10.5 6l4 4m0-4l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path id="pipSoundW" d="M10.5 5.5a3.5 3.5 0 010 5M12.5 3.5a6.3 6.3 0 010 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" hidden/></svg></button>
+      <button id="pipExpand" type="button" aria-label="Open the large viewer" title="Large viewer"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="7.5" y="7.5" width="5" height="3.5" rx=".6" fill="currentColor"/></svg></button>
+      <button id="pipFull" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="pipHide" type="button" aria-label="Hide the robot video" title="Hide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+  <div class="pip-prog"><i id="pipProg"></i></div>
+</aside>
 
 <div class="layout">
   <nav class="rail" id="rail" aria-label="Pipeline functions in call order"></nav>
@@ -260,7 +314,7 @@ dialog.demo[open] .demo-card { animation: demoIn .22s ease-out; }
       <span class="count" id="count">0 / 0</span>
     </div>
     <div class="say" id="say"></div>
-    <p class="help">Keys: <span class="kbd">←</span> <span class="kbd">→</span> step one line · <span class="kbd">Space</span> play/pause. Hover the chart or the cable to link the two.</p>
+    <p class="help">Keys: <span class="kbd">←</span> <span class="kbd">→</span> step one line · <span class="kbd">Space</span> play/pause · <span class="kbd">F</span> functions · <span class="kbd">C</span> code · <span class="kbd">V</span> video. Hover the chart or the cable to link the two.</p>
   </section>
 
   <aside class="codecol">
@@ -1364,20 +1418,84 @@ function fillTraceSel() {
   requestAnimationFrame(tick);
 })();
 
-// ---- robot demo viewer ----
+// ---- robot demo: corner player, large viewer, panel toggles ----
 (() => {
-  const dlg = document.getElementById("demoDlg"), vid = document.getElementById("demoVid"), btn = document.getElementById("demoBtn");
-  if (!dlg || !vid || !btn) return;
-  const open = () => {
-    if (typeof setPlaying === "function") setPlaying(false);
-    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
-    btn.setAttribute("aria-expanded", "true");
-    const p = vid.play(); if (p && p.catch) p.catch(() => {});
+  const $id = (x) => document.getElementById(x);
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const rerender = () => { if (typeof render === "function") requestAnimationFrame(() => render()); };
+
+  // panel toggles
+  const panels = [["tgRail", "no-rail", "explorer.hideRail"], ["tgCode", "no-code", "explorer.hideCode"]];
+  const setPanel = (btnId, cls, key, show) => {
+    document.body.classList.toggle(cls, !show);
+    $id(btnId).setAttribute("aria-pressed", String(show));
+    store.set(key, show ? "0" : "1"); rerender();
   };
-  const close = () => { if (dlg.open) dlg.close(); };
-  btn.addEventListener("click", () => (dlg.open ? close() : open()));
-  document.getElementById("demoClose").addEventListener("click", close);
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
-  dlg.addEventListener("close", () => { vid.pause(); btn.setAttribute("aria-expanded", "false"); btn.focus(); });
+  for (const [b, c, k] of panels) {
+    if (store.get(k) === "1") setPanel(b, c, k, false);
+    $id(b).addEventListener("click", () => setPanel(b, c, k, document.body.classList.contains(c)));
+  }
+
+  // corner player
+  const pip = $id("pip"), pv = $id("pipVid"), dlg = $id("demoDlg"), dv = $id("demoVid"), btn = $id("demoBtn");
+  if (!pip || !pv || !dlg || !dv || !btn) return;
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tryPlay = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  let pipWanted = false;   // should the corner video be playing? (survives the browser pausing it in a background tab)
+  const playPip = () => { pipWanted = true; tryPlay(pv); };
+  pv.addEventListener("pause", () => { if (document.visibilityState === "visible") pipWanted = false; });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && pipWanted && !pip.hidden && !dlg.open && pv.paused) tryPlay(pv);
+  });
+  const showPip = (show, autoplay) => {
+    pip.hidden = !show; btn.setAttribute("aria-pressed", String(show)); store.set("explorer.hideVideo", show ? "0" : "1");
+    if (show) { pv.preload = "auto"; if (autoplay) playPip(); } else { pipWanted = false; pv.pause(); }
+  };
+  btn.addEventListener("click", () => showPip(pip.hidden, true));
+  $id("pipHide").addEventListener("click", () => showPip(false));
+  pv.addEventListener("timeupdate", () => { if (pv.duration) $id("pipProg").style.width = (100 * pv.currentTime / pv.duration) + "%"; });
+  const setSound = (on) => {
+    pv.muted = !on; $id("pipSound").setAttribute("aria-pressed", String(on));
+    $id("pipSound").setAttribute("aria-label", on ? "Mute" : "Turn sound on");
+    $id("pipSoundX").toggleAttribute("hidden", on); $id("pipSoundW").toggleAttribute("hidden", !on);
+  };
+  $id("pipSound").addEventListener("click", () => { setSound(pv.muted); if (pv.paused) playPip(); });
+
+  // large viewer, continuing from where the corner video is
+  const openLarge = () => {
+    if (typeof setPlaying === "function") setPlaying(false);
+    const t = pv.currentTime || 0; pipWanted = false; pv.pause();
+    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+    const go = () => { try { dv.currentTime = t; } catch (e) {} tryPlay(dv); };
+    if (dv.readyState >= 1) go(); else { dv.preload = "auto"; dv.addEventListener("loadedmetadata", go, { once: true }); dv.load(); }
+  };
+  pv.addEventListener("click", openLarge);
+  $id("pipExpand").addEventListener("click", openLarge);
+  $id("demoClose").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("close", () => {
+    const t = dv.currentTime || 0; dv.pause();
+    if (!pip.hidden) { try { pv.currentTime = t; } catch (e) {} playPip(); }
+  });
+
+  // full screen: the corner video itself, with native controls while full screen
+  $id("pipFull").addEventListener("click", () => {
+    const req = pv.requestFullscreen || pv.webkitRequestFullscreen || pv.webkitEnterFullscreen;
+    if (!req) { openLarge(); return; }
+    pv.controls = true; playPip();
+    const r = req.call(pv); if (r && r.catch) r.catch(() => { pv.controls = false; openLarge(); });
+  });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) pv.controls = false; });
+
+  // keyboard: F = functions, C = code, V = video
+  document.addEventListener("keydown", (e) => {
+    if (dlg.open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest && e.target.closest("input, select, textarea")) return;
+    const k = e.key.toLowerCase();
+    if (k === "f") $id("tgRail").click(); else if (k === "c") $id("tgCode").click(); else if (k === "v") btn.click();
+  });
+
+  showPip(store.get("explorer.hideVideo") !== "1", !reduce);
 })();
 </script>
